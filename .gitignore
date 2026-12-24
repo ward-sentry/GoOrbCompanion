@@ -1,0 +1,12 @@
+/.idea/
+/.vscode/
+/*.exe
+/*.test.exe
+/campaign.json
+/campaign-log.txt
+/reports/
+*.tmp
+*.log
+
+/*.companion-previous
+/dist/
