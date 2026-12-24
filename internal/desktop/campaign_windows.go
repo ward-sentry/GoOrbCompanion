@@ -169,6 +169,11 @@ func (u *campaignWindow) run(updated bool) error {
 		}
 		translateMessage.Call(uintptr(unsafe.Pointer(&m)))
 		dispatchMessage.Call(uintptr(unsafe.Pointer(&m)))
+		// The 50 ms timer wakes this loop. Nested menu and dialog loops must
+		// unwind before installing, or the child can time out on our mutex.
+		if u.updateResult != nil && u.receiveUpdate() {
+			return nil
+		}
 	}
 }
 
@@ -180,8 +185,6 @@ func (u *campaignWindow) proc(h, msg, w, l uintptr) uintptr {
 		return 3 // MA_NOACTIVATE
 	case 0x113:
 		u.tick(time.Now())
-	case wmUpdate:
-		u.receiveUpdate()
 	case wmTray:
 		if l == 0x205 || l == wmLeftUp {
 			u.menu(h)
