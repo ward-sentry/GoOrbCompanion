@@ -30,7 +30,7 @@ go build -ldflags "-H windowsgui" -o Campaign.exe .
 Значок и метаданные включены в файл ресурсов Windows. После изменения assets/winres.json выполните из internal/desktop
 
 ```powershell
-go run github.com/tc-hib/go-winres@v0.3.3 make --in assets/winres.json --arch amd64 --out icon --file-version 1.0.0 --product-version 1.0.0
+go run github.com/tc-hib/go-winres@v0.3.3 make --in assets/winres.json --arch amd64 --out icon --file-version 1.0.1 --product-version 1.0.1
 ```
 
 [MIT](LICENSE) · [Montserrat OFL](internal/desktop/assets/montserrat/OFL.txt) · [Go](internal/desktop/assets/Go-LICENSE.txt)

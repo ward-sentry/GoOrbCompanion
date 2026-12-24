@@ -21,7 +21,8 @@ func campaignBoxes(origin point, w, h int32) (boxes [5]rect) {
 	if card < 74 {
 		return boxes
 	}
-	height := max(int32(54), h*42/1000)
+	height := max(int32(74), h*42/1000)
+
 	if card < 175 {
 		height = max(height, 80)
 	}
@@ -152,13 +153,6 @@ func (u *campaignWindow) pulse(now time.Time) {
 
 func (u *campaignWindow) initCards() {
 	u.init(96)
-	// Use a narrower fallback face for wrapped names on 16:9 displays.
-	size := -12
-	f, _, _ := font.Call(uintptr(size), 5, 0, 0, 600, 0, 0, 0, 1, 0, 0, 5, 0, uintptr(unsafe.Pointer(wide("Segoe UI"))))
-	if f != 0 {
-		deleteObject.Call(u.fonts[6])
-		u.fonts[6] = f
-	}
 }
 
 func (u *campaignWindow) drawCard(i int) {
@@ -203,34 +197,53 @@ func (u *campaignWindow) drawCard(i int) {
 	u.fill(1, 1, w-2, h-2, bg)
 	u.fill(0, 0, 3, h, accent)
 	pad := max(3, w/24)
+	split := h / 2
+	titleY, titleH, detailY, detailH := 2, split-2, split-1, h-split-1
+	if w >= 175 {
+		// Montserrat includes generous internal leading. Only overlap the padding.
+		split += 4
+		titleY, titleH, detailY, detailH = -3, split+9, split-3, h-split+3
+	}
 	indent := 0
 	if w >= 160 {
 		indent = 18
-		u.text(pad, 1, 16, h/2, symbolFont, accent, mark, true)
+		u.text(pad, 1, 16, split, symbolFont, accent, mark, true)
 	}
-	u.cardLine(pad+indent, 2, w-2*pad-indent, h/2-2, white, q.Zone, 1, 7, 3, 6)
+	u.cardLine(pad+indent, titleY, w-2*pad-indent, titleH, white, q.Zone, titleFont, 7, 2, 3, wrapFont)
 	detail := q.Action
 	if q.StoryID == "" {
 		detail = q.Bonus
 		if i >= 2 {
-			short := strings.TrimPrefix(q.Action, "Убей ") + " · " + q.Bonus
-			if u.textWidth(4, short) <= w-2*pad {
+			short := strings.TrimPrefix(q.Action, "Убей ") + " · " + strings.TrimSuffix(q.Bonus, " оружия")
+			if width, _ := u.textSize(4, short); width <= w-2*pad-2 {
 				detail = short
 			}
 		}
 	}
-	u.cardLine(pad, h/2-1, w-2*pad, h/2-1, accent, detail, 0, 4, 5, 6)
+	u.cardLine(pad, detailY, w-2*pad, detailH, accent, detail, detailFont, 4, 5, wrapFont)
 }
 
 func (u *campaignWindow) cardLine(x, y, w, h int, fg uintptr, s string, styles ...int) {
 	for _, style := range styles {
-		if u.textWidth(style, s) <= w {
+		if width, height := u.textSize(style, s); width <= w-2 && height <= h {
 			u.text(x, y, w, h, style, fg, s, false)
 			return
 		}
 	}
-	selectObject.Call(u.dc, u.fonts[6])
+	selectObject.Call(u.dc, u.fonts[u.wrappedFont(s, w, h)])
 	textColor.Call(u.dc, color(fg))
 	r := u.area(x, y, w, h)
 	drawText.Call(u.dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0x810)
+}
+
+func (u *campaignWindow) wrappedFont(s string, w, h int) int {
+	for _, style := range []int{wrapFont, smallFont} {
+		selectObject.Call(u.dc, u.fonts[style])
+		r := u.area(0, 0, w, 0)
+		drawText.Call(u.dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0xc10)
+		if int(r.Right) <= w && int(r.Bottom) <= h {
+			return style
+		}
+	}
+	return tinyFont
 }

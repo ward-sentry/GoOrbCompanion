@@ -50,7 +50,7 @@ func TestCampaignCardsFit(t *testing.T) {
 				}
 
 				r := u.area(0, 0, width, 0)
-				selectObject.Call(u.dc, u.fonts[6])
+				selectObject.Call(u.dc, u.fonts[u.wrappedFont(s, width, u.bufferHeight/2-2)])
 				drawText.Call(u.dc, uintptr(unsafe.Pointer(wide(s))), ^uintptr(0), uintptr(unsafe.Pointer(&r)), 0xc10)
 				if int(r.Bottom) > u.bufferHeight/2-2 || int(r.Right) > width {
 					t.Errorf("%v %q needs %dx%d in %dx%d", size, s, r.Right, r.Bottom, width, u.bufferHeight/2-2)

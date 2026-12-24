@@ -55,7 +55,6 @@ var (
 	bitBlt           = gdi.NewProc("BitBlt")
 	font             = gdi.NewProc("CreateFontW")
 	addFontMemory    = gdi.NewProc("AddFontMemResourceEx")
-	textExtent       = gdi.NewProc("GetTextExtentPoint32W")
 	stockObject      = gdi.NewProc("GetStockObject")
 	brushColor       = gdi.NewProc("SetDCBrushColor")
 	textColor        = gdi.NewProc("SetTextColor")
